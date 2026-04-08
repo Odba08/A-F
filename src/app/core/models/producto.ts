@@ -11,4 +11,5 @@ export interface Producto {
   roi_porcentaje?: number;
 
   imagen_url?: string;
+  categoria?: string;
 }

@@ -1,1 +1,98 @@
-<p>catalogo works!</p>
+<div class="main">
+  <header class="header" style="position: relative;">
+    <button 
+      routerLink="/login" 
+      style="position: absolute; top: 20px; right: 20px; background: transparent; border: none; font-size: 1.5rem; cursor: pointer; color: #94a3b8;"
+      title="Acceso Administrativo">
+      🔒 
+    </button>
+    <h1>Nuestra Colección</h1>
+    <p>Prendas exclusivas seleccionadas para ti</p>
+  </header>
+<div class="search-panel">
+    <div class="filter-controls">
+      
+      <div class="search-input-wrapper">
+        <span class="search-icon">🔍</span>
+        <input 
+          type="text" 
+          class="search-bar" 
+          placeholder="Buscar prendas..." 
+          (keyup)="actualizarBusqueda($event)">
+      </div>
+
+      <div class="category-select-wrapper">
+        <select 
+          class="category-select" 
+          [value]="categoriaSeleccionada"
+          (change)="actualizarCategoria($any($event.target).value)">
+          @for (cat of categoriasUnicas; track cat) {
+            <option [value]="cat">{{ cat }}</option>
+          }
+        </select>
+      </div>
+
+    </div>
+  </div>
+  <div class="content">
+    <div class="product-grid">
+      
+      @for (p of productosFiltrados; track p.id_producto) {
+        
+        <div class="content-card">
+          
+          @if (getStockNumber(p.stock_actual) < 3 && getStockNumber(p.stock_actual) > 0) {
+            <div class="badge almost-out">🔥 Casi agotado</div>
+          }
+          @if (getStockNumber(p.stock_actual) === 0) {
+            <div class="badge out-of-stock">❌ Agotado</div>
+          }
+
+          <div class="content-card-img">
+            <img 
+                [src]="p.imagen_url || 'images.png'" 
+                [alt]="p.nombre"
+                (error)="onImageError($event)">
+          </div>
+            
+          <div class="card-info">
+            <h3>{{ p.nombre }}</h3>
+            <p>Stock disponible: {{ p.stock_actual }}</p>
+            
+            <div class="card-actions">
+              <span class="price-tag">${{ p.precio_venta }}</span>
+              
+              <div style="display: flex; align-items: center; gap: 10px;">
+                @if (getCantidadEnCarrito(p.id_producto) > 0) {
+                  <button class="remove-btn" (click)="cartService.decrementarProducto(p.id_producto)">
+                    -
+                  </button>
+                  <span style="font-weight: bold; color: #475569;">{{ getCantidadEnCarrito(p.id_producto) }}</span>
+                }
+
+                @if (getStockNumber(p.stock_actual) > getCantidadEnCarrito(p.id_producto)) {
+                  <button class="add-btn" (click)="agregarAlCarrito(p)">
+                    {{ getCantidadEnCarrito(p.id_producto) > 0 ? '+' : 'Agregar' }}
+                  </button>
+                }
+              </div>
+            </div>
+          </div>
+          
+        </div>
+        }
+
+    </div>
+  </div>
+</div>
+
+@if (cartService.totalItems() > 0) {
+  <button class="floating-cart" (click)="finalizarCompra()">
+    <div class="cart-icon">🛒</div>
+    <div class="cart-details">
+      <span class="items-count">{{ cartService.totalItems() }} prendas</span>
+      <span class="total-price">${{ cartService.precioTotal() | number:'1.2-2' }}</span>
+    </div>
+    <div class="cart-action">Pedir por WhatsApp ➔</div>
+  </button>
+}
