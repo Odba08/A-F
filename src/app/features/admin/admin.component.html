@@ -22,8 +22,7 @@
     <table>
       <thead>
         <tr>
-<!--           <th>ID</th>
- -->          <th>Producto</th>
+          <th>Producto</th>
           <th>Categoría</th>
           <th>Stock</th>
           <th>Costo Unit.</th>
@@ -37,7 +36,6 @@
       <tbody>
         @for (item of inventarioFiltrado; track item.id_producto) {
           <tr>
-       <!--      <td class="text-muted">{{ item.id_producto }}</td> -->
             <td class="font-bold">{{ item.nombre }}</td>
             <td>{{ item.categoria || 'N/A' }}</td>
             <td>{{ item.stock_actual }}</td>
@@ -57,7 +55,7 @@
           </tr>
         }
         @if (inventarioFiltrado.length === 0) {
-          <tr><td colspan="10" class="text-center text-muted">No se encontraron resultados.</td></tr>
+          <tr><td colspan="9" class="text-center text-muted">No se encontraron resultados.</td></tr>
         }
       </tbody>
     </table>
@@ -100,14 +98,39 @@
           </div>
 
           <div class="form-group full-width">
-            <label>URL de la Imagen</label>
-            <input type="text" [(ngModel)]="formularioActual.imagen_url" class="input-control" placeholder="https://...">
+            <label>Fotografía del Producto *</label>
+            
+            <div style="display: flex; gap: 10px; align-items: center;">
+              <input 
+                type="file" 
+                accept="image/*" 
+                (change)="subirImagen($event)" 
+                #fileInput 
+                style="display: none;">
+                
+              <button 
+                class="btn-secondary" 
+                (click)="fileInput.click()" 
+                [disabled]="subiendoImagen">
+                {{ subiendoImagen ? '⏳ Subiendo a la nube...' : '📁 Seleccionar Imagen' }}
+              </button>
+
+              @if (formularioActual.imagen_url && !subiendoImagen) {
+                <span style="color: #059669; font-weight: bold; font-size: 0.9rem;">
+                  ✅ Imagen cargada
+                </span>
+              }
+            </div>
+
+            @if (formularioActual.imagen_url) {
+              <img [src]="formularioActual.imagen_url" alt="Vista previa" style="height: 60px; border-radius: 8px; margin-top: 10px; object-fit: cover;">
+            }
           </div>
         </div>
 
         <div class="modal-actions">
-          <button class="btn-secondary" (click)="cerrarModal()" [disabled]="procesandoReq">Cancelar</button>
-          <button class="btn-primary" (click)="guardarCambios()" [disabled]="procesandoReq || !formularioActual.nombre || !formularioActual.precio_venta">
+          <button class="btn-secondary" (click)="cerrarModal()" [disabled]="procesandoReq || subiendoImagen">Cancelar</button>
+          <button class="btn-primary" (click)="guardarCambios()" [disabled]="procesandoReq || subiendoImagen || !formularioActual.nombre || !formularioActual.precio_venta">
             {{ procesandoReq ? 'Guardando...' : 'Guardar Producto' }}
           </button>
         </div>

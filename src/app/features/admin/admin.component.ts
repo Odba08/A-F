@@ -1,7 +1,8 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { FormsModule } from '@angular/forms'; // <--- CRÍTICO PARA EL FORMULARIO
+import { FormsModule } from '@angular/forms';
+import { HttpClient } from '@angular/common/http'; // <--- INYECTADO PARA IMGBB
 import { InventoryService } from '../../core/services/inventory.service';
 import { AuthService } from '../../core/services/auth.service';
 import { Producto } from '../../core/models/producto';
@@ -17,14 +18,16 @@ export class Admin implements OnInit {
   private inventoryService = inject(InventoryService);
   private authService = inject(AuthService);
   private router = inject(Router);
+  private http = inject(HttpClient); // <--- MOTOR HTTP INYECTADO
   
   inventario: Producto[] = [];
   
   // Estados de Interfaz
   cargando = true;
-  procesandoReq = false; // Bloquea botones mientras SteinHQ responde
+  procesandoReq = false;
   mostrarModal = false;
   modoEdicion = false;
+  subiendoImagen = false; // <--- ESTADO PARA EL BOTÓN DE IMAGEN
   
   // Filtros
   textoBusqueda = '';
@@ -88,23 +91,18 @@ export class Admin implements OnInit {
   // --- LÓGICA CRUD ---
   abrirModalCrear() {
     this.modoEdicion = false;
-    // Generamos un ID único basado en el tiempo actual para evitar colisiones
     this.formularioActual = { id_producto: 'PROD-' + Date.now().toString().slice(-6), stock_actual: '0' };
     this.mostrarModal = true;
   }
 
-abrirModalEditar(producto: Producto) {
+  abrirModalEditar(producto: Producto) {
     this.modoEdicion = true;
-    
-    // Clonamos el objeto y forzamos el estándar de punto decimal 
-    // para que el input type="number" del navegador no colapse.
     this.formularioActual = { 
       ...producto,
       costo_prenda: producto.costo_prenda ? producto.costo_prenda.toString().replace(',', '.') : '0',
       costo_envio: producto.costo_envio ? producto.costo_envio.toString().replace(',', '.') : '0',
       precio_venta: producto.precio_venta ? producto.precio_venta.toString().replace(',', '.') : '0'
     };
-    
     this.mostrarModal = true;
   }
 
@@ -115,8 +113,6 @@ abrirModalEditar(producto: Producto) {
 
   guardarCambios() {
     this.procesandoReq = true;
-    
-    // Aseguramos formato de strings para SteinHQ
     const payload = this.formularioActual as Producto;
 
     if (this.modoEdicion) {
@@ -145,5 +141,38 @@ abrirModalEditar(producto: Producto) {
   cerrarSesion() {
     this.authService.logout();
     this.router.navigate(['/catalogo']);
+  }
+
+  // --- NUEVO MOTOR DE CARGA DE IMÁGENES (BYPASS CORS) ---
+  async subirImagen(event: any) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    this.subiendoImagen = true;
+    const formData = new FormData();
+    formData.append('image', file);
+
+    const imgbbApiKey = '7865786bb3144b5fa7a60eb2ec929fd7'; 
+
+    try {
+      // Usamos el motor nativo del navegador (fetch) en lugar de Angular para evitar el bloqueo CORS
+      const response = await fetch(`https://api.imgbb.com/1/upload?key=${imgbbApiKey}`, {
+        method: 'POST',
+        body: formData
+      });
+      
+      const data = await response.json();
+      
+      if (data.success) {
+        this.formularioActual.imagen_url = data.data.url;
+      } else {
+        alert('Error devuelto por ImgBB: ' + data.error.message);
+      }
+    } catch (error) {
+      console.error('Error de red CORS:', error);
+      alert('Error de conexión al subir la imagen. Intenta de nuevo.');
+    } finally {
+      this.subiendoImagen = false;
+    }
   }
 }
