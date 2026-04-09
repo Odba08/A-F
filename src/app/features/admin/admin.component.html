@@ -1,1 +1,117 @@
-<p>admin works!</p>
+<div class="admin-layout">
+  <div class="admin-header">
+    <h2>Panel de Administración y ROI</h2>
+    <button class="btn-danger" (click)="cerrarSesion()">Cerrar Sesión</button>
+  </div>
+  
+  <div class="toolbar">
+    <div class="search-group">
+      <input type="text" placeholder="🔍 Buscar producto..." [(ngModel)]="textoBusqueda" class="input-control">
+      <select [(ngModel)]="categoriaSeleccionada" class="input-control select-cat">
+        @for (cat of categoriasUnicas; track cat) {
+          <option [value]="cat">{{ cat }}</option>
+        }
+      </select>
+    </div>
+    <button class="btn-primary" (click)="abrirModalCrear()" [disabled]="procesandoReq">+ Nuevo Producto</button>
+  </div>
+
+  <div *ngIf="cargando" class="loading-state">Sincronizando con base de datos maestra...</div>
+
+  <div class="table-container" *ngIf="!cargando">
+    <table>
+      <thead>
+        <tr>
+<!--           <th>ID</th>
+ -->          <th>Producto</th>
+          <th>Categoría</th>
+          <th>Stock</th>
+          <th>Costo Unit.</th>
+          <th>Costo Envío</th>
+          <th>Costo Total</th>
+          <th>Precio Venta</th>
+          <th>ROI</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of inventarioFiltrado; track item.id_producto) {
+          <tr>
+       <!--      <td class="text-muted">{{ item.id_producto }}</td> -->
+            <td class="font-bold">{{ item.nombre }}</td>
+            <td>{{ item.categoria || 'N/A' }}</td>
+            <td>{{ item.stock_actual }}</td>
+            <td>${{ item.costo_prenda }}</td>
+            <td>${{ item.costo_envio }}</td>
+            <td class="text-blue">${{ item.costo_total }}</td>
+            <td class="text-green font-bold">${{ item.precio_venta }}</td>
+            <td [class]="item.roi_porcentaje! >= 50 ? 'roi-high' : 'roi-low'">
+              {{ item.roi_porcentaje }}%
+            </td>
+            <td>
+              <div class="action-buttons">
+                <button class="btn-icon edit" (click)="abrirModalEditar(item)" [disabled]="procesandoReq">✏️</button>
+                <button class="btn-icon delete" (click)="eliminar(item.id_producto)" [disabled]="procesandoReq">🗑️</button>
+              </div>
+            </td>
+          </tr>
+        }
+        @if (inventarioFiltrado.length === 0) {
+          <tr><td colspan="10" class="text-center text-muted">No se encontraron resultados.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (mostrarModal) {
+    <div class="modal-overlay">
+      <div class="modal-content">
+        <h3>{{ modoEdicion ? 'Editar Producto' : 'Crear Nuevo Producto' }}</h3>
+        
+        <div class="form-grid">
+          <div class="form-group full-width">
+            <label>Nombre del Producto *</label>
+            <input type="text" [(ngModel)]="formularioActual.nombre" class="input-control">
+          </div>
+          
+          <div class="form-group">
+            <label>Categoría</label>
+            <input type="text" [(ngModel)]="formularioActual.categoria" class="input-control" placeholder="Ej: Blusas">
+          </div>
+
+          <div class="form-group">
+            <label>Stock Actual</label>
+            <input type="number" [(ngModel)]="formularioActual.stock_actual" class="input-control">
+          </div>
+
+          <div class="form-group">
+            <label>Costo Prenda ($)</label>
+            <input type="number" [(ngModel)]="formularioActual.costo_prenda" class="input-control">
+          </div>
+
+          <div class="form-group">
+            <label>Costo Envío ($)</label>
+            <input type="number" [(ngModel)]="formularioActual.costo_envio" class="input-control">
+          </div>
+
+          <div class="form-group">
+            <label>Precio Venta ($) *</label>
+            <input type="number" [(ngModel)]="formularioActual.precio_venta" class="input-control">
+          </div>
+
+          <div class="form-group full-width">
+            <label>URL de la Imagen</label>
+            <input type="text" [(ngModel)]="formularioActual.imagen_url" class="input-control" placeholder="https://...">
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button class="btn-secondary" (click)="cerrarModal()" [disabled]="procesandoReq">Cancelar</button>
+          <button class="btn-primary" (click)="guardarCambios()" [disabled]="procesandoReq || !formularioActual.nombre || !formularioActual.precio_venta">
+            {{ procesandoReq ? 'Guardando...' : 'Guardar Producto' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

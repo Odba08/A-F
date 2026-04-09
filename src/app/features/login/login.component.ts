@@ -11,7 +11,7 @@ import { CommonModule } from '@angular/common';
     <div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; background-color: #fdf2f8; font-family: sans-serif;">
       <div style="background: white; padding: 3rem; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); text-align: center; width: 100%; max-width: 350px;">
         <h2 style="color: #475569; margin-bottom: 0.5rem;">Acceso Restringido</h2>
-        <p style="color: #94a3b8; margin-bottom: 2rem; font-size: 0.9rem;">Ingrese su PIN de administración</p>
+        <p style="color: #94a3b8; margin-bottom: 2rem; font-size: 0.9rem;">Ingrese su contraseña de administración</p>
         
         <input 
           #pinInput 
@@ -21,7 +21,7 @@ import { CommonModule } from '@angular/common';
           style="width: 100%; padding: 12px; margin-bottom: 1rem; border: 2px solid #e2e8f0; border-radius: 8px; text-align: center; font-size: 1.2rem; letter-spacing: 5px; box-sizing: border-box;"
         >
         
-        <p *ngIf="error" style="color: #ef4444; font-size: 0.85rem; margin-top: -10px; margin-bottom: 15px;">PIN incorrecto. Intente de nuevo.</p>
+        <p *ngIf="error" style="color: #ef4444; font-size: 0.85rem; margin-top: -10px; margin-bottom: 15px;">Contraseña incorrecta. Intente de nuevo.</p>
 
         <button 
           (click)="intentarAcceso(pinInput.value)"

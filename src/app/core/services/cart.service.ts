@@ -36,8 +36,6 @@ export class CartService {
     }
   }
 
-  // ... (mantenemos lo anterior)
-
   decrementarProducto(id: string) {
     const currentItems = this.cartItems();
     const itemIndex = currentItems.findIndex(item => item.id_producto === id);
@@ -61,10 +59,7 @@ export class CartService {
     this.cartItems.set([]);
   }
 
-  // El puente hacia la conversión (WhatsApp)
   enviarAWhatsApp() {
-    // IMPORTANTE: Modifica esto por el número de las dueñas
-    // Formato internacional sin el signo '+'. Ejemplo Venezuela: 584141234567
     const telefono = "584127687819"; 
     
     let mensaje = "Hola, me interesan los siguientes productos de su catálogo:%0A%0A";
@@ -75,7 +70,6 @@ export class CartService {
     
     mensaje += `%0A*Total estimado: $${this.precioTotal()}*`;
 
-    // Redirección absoluta a la API de WhatsApp
     window.open(`https://wa.me/${telefono}?text=${mensaje}`, '_blank');
   }
 }
